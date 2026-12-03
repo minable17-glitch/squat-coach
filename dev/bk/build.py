@@ -1,8 +1,8 @@
 import json, os
 from PIL import Image
-B='/tmp/claude-0/-home-user/56e6871c-77e2-5c3b-9252-55406b04879c/scratchpad/squat3d/bk/'; O='/home/user/squat-coach/textbook/'
+B='/home/user/squat-coach/dev/bk/'; O='/home/user/squat-coach/textbook/'
 d=json.load(open(B+'data.json'))
-VERB={'squat':'앉기','lunge':'한 발 딛기','hinge':'숙이기','pushup':'밀기','pull':'당기기','plank':'버티기','throw':'던지기'}
+VERB={'squat':'앉기','lunge':'한 발 딛기','hinge':'숙이기','pushup':'밀기','pull':'당기기','plank':'버티기','throw':'던지기','cardio':'오래 뛰기'}
 img={}
 for f in sorted(os.listdir(B+'shots')):
     k=f[:-4]; im=Image.open(B+'shots/'+f).convert('RGB'); w,h=im.size

@@ -5,7 +5,7 @@
 - `dev/app.html` : 앱 껍데기(탭 + 시작 화면) → `textbook/index.html`
 - `dev/bk/` : 책 화면. `build.py`(tpl.html + style.css + data.json + shots) → `textbook/book_demo.html`
 - 빌드 스크립트 안의 경로(OUT, three 위치 등)는 작업 환경에 맞게 고쳐 써야 함
-- 바꿀 때마다 `textbook/sw.js`의 캐시 번호 올리기 (지금 v49)
+- 바꿀 때마다 `textbook/sw.js`의 캐시 번호 올리기 (지금 v50)
 
 - `dev/train.html` : 훈련장 원본. 고친 뒤 `build_paper.py` 끝부분과 같은 방식으로 `textbook/train.html`을 만듦 (BOOK 주소를 hybrid.html로 바꾸고 HEAD·SW를 붙임)
 
@@ -67,3 +67,13 @@
 - 일상·스포츠: 펼침쪽 활동 2에 나온 장면은 빼고 나머지만 "더 찾아보기" 작은 카드(3개씩). 펼침쪽 장면 주소는 펼침쪽 오른쪽으로 연결(keys)
 - 가로 화면 쪽 수 56 → 44, `sw.js` 캐시 v46
 - (추가) 더 찾아보기는 일상·스포츠를 섞어 한 격자(6개씩) 한 블록으로 → 화면이 커져도 두 쪽으로 나뉘지 않음. 블록에 `gs`(여러 묶음)를 두어 일상·스포츠 탭이 같은 쪽으로 감. 캐시 v47
+
+## 2026-12-03 단원 8 · 오래 뛰기(심폐지구력) 추가
+- `moves3d.html`: `MOVES.cardio`(이름 '달리기·줄넘기', 동사 '오래 뛰기'). 장면: base 달리기(바른/발뒤꿈치·큰 보폭/뒤로 젖힘/팔 가로지름), walk 빠르게 걷기(일상), rope 줄넘기(바른/높이 뜀/발뒤꿈치/팔 크게), jack 점핑 잭, highknee 무릎 높이 뛰기, burpee(BURPEE를 심폐 설명으로 바꾼 CBURPEE)
+- 정의는 `LAB_VERBS` 바로 앞(VERB_OF 반복이 MOVES.cardio 를 읽기 때문에 그보다 먼저 있어야 함). 움직임은 clockLoop(실시간)로 돌고, 슬라이더 t는 심박수(heart)만 바꿈
+- 줄넘기 줄: Figure 에 `this.rope`(TubeGeometry), spec 이 `ropeTh` 를 주면 손목 사이에 줄을 그림
+- 목록: MOVE_ORDER, NAV, 차례(ch), MV, VERB, MVO, PART_N(심폐), CH, UNITN('8 · 오래 뛰기'), EXMAP.심폐, STEPS cardio:*
+- `window.__X = { STEPS, EXMAP, MUSCLES }` 를 내보냄(책 데이터 뽑기용)
+- 책: `dev/bk/data.json` 에 cardio 단원(spread, clusters) 추가, 그림 `bk/shots/cardio-*.png`. `bk/build.py` 의 B 는 이제 `dev/bk/`
+- 책 머리줄 "📱 앱 화면" 글자가 세로 폰에서 넘치던 것 고침(span.tx)
+- `sw.js` 캐시 v50

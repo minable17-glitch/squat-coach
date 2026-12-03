@@ -1783,7 +1783,7 @@ const MOVES = {
         ['테니스·탁구 준비 자세', '고관절과 무릎을 살짝 굽혀 어느 쪽으로든 바로 움직일 수 있게 해요.'],
         ['야구 내야 수비', '낮은 땅볼을 잡을 때 고관절을 접어 몸을 낮춰요.']] } },
 };
-const MOVE_ORDER = ['squat', 'lunge', 'pushup', 'pull', 'throw', 'hinge', 'plank', 'fitness', 'train', 'body'];
+const MOVE_ORDER = ['squat', 'lunge', 'pushup', 'pull', 'throw', 'hinge', 'plank', 'cardio', 'fitness', 'train', 'body'];
 
 // ---------- 스쿼트 장면: 일상 · 응용 · 스포츠 ----------
 const CHAIR = { name: '의자에서 일어나기', sceneLabel: '의자에서 일어나기', env: 'class', com: true, range: ['앉기', '일어서기'], cam: { y: .65, z: -.12, dist: 3.3 }, defaultView: 'side',
@@ -3156,7 +3156,118 @@ PUSHPULL.pushup.over = { t: '위로 밀기 (머리 위)', note: '팔을 머리 �
 
 // ---------- 움직임 실험실: 도구 × 동작 ----------
 const LAB_TOOLS = [['body', '맨몸', '도구 없이 내 몸무게로'], ['db', '덤벨', '한 손에 하나씩 드는 짧은 무게'], ['bb', '바벨', '긴 봉 양쪽에 원판을 끼운 무게'], ['kb', '케틀벨', '손잡이가 달린 쇠공'], ['mb', '공', '월볼·농구공·배구공'], ['eq', '기구·소품', '의자·벽·박스·문·로잉 머신'], ['sp', '스포츠', '경기 속 동작']];
-const LAB_VERBS = ['앉기', '한 발 딛기', '숙이기', '밀기', '당기기', '버티기', '던지기', '들고 걷기', '일어서기'];
+// ---------- 8단원 심폐지구력: 달리기 · 빠르게 걷기 · 줄넘기 · 점핑 잭 · 제자리 무릎 높이 뛰기 · 버피 ----------
+const TAU = 2 * Math.PI, wrapA = a => ((a % TAU) + TAU) % TAU;
+function toeUp(ft, deg) { // 발뒤꿈치를 축으로 발끝을 들어 올림 (발뒤꿈치 착지)
+  const h = ft.heel, c = Math.cos(deg * D), s = Math.sin(deg * D), r = p => { const vy = p.y - h.y, vz = p.z - h.z; return V(p.x, h.y + vy * c + vz * s, h.z - vy * s + vz * c); };
+  return { heel: h.clone(), toe: r(ft.toe), ankle: r(ft.ankle) };
+}
+const heartAt = (t, lo = 80, hi = 160) => lo + (hi - lo) * (1 - Math.exp(-t * 5));
+const RUN = { name: '달리기', sceneLabel: '기본 달리기', env: 'gym', cycle: 'loop', period: 12, range: ['출발', '12분'], cam: { y: .85, z: 0, dist: 3.6 }, defaultView: 'side',
+  muscles: ['calf', 'quad', 'glute', 'ham', 'abs'], dangerShow: () => 1,
+  variants: {
+    good: { name: '바른 달리기 자세', desc: '몸을 발목부터 살짝 앞으로 기울이고, 발은 몸 바로 아래에 가볍게 내려놓아요. 팔꿈치는 90°쯤 굽혀 앞뒤로 흔들고, 오른발이 나갈 때 왼팔이 나가요. 가슴의 빨간 점은 심장이에요. 달리기 시작하면 빨리 뛰다가 알맞은 빠르기에서 일정해져요.',
+      checks: ['시선은 15~20m 앞', '몸은 발목부터 살짝 앞으로', '발은 몸 바로 아래, 발 가운데로 착지', '팔꿈치 90°, 앞뒤로 흔들기', '옆 사람과 말할 수 있을 빠르기'], p: t => ({ t }) },
+    over: { name: '발뒤꿈치로 쿵, 보폭이 너무 큼', danger: [['impact', [1, -1]]], desc: '빨리 가려고 다리를 몸보다 훨씬 앞으로 뻗어, 무릎을 편 채 발뒤꿈치로 쿵 하고 내려와요.',
+      why: '발이 몸보다 앞에 떨어지면 내딛을 때마다 브레이크를 거는 것과 같아요. 충격이 무릎과 정강이로 그대로 올라와 정강이 통증(신스플린트)과 무릎 통증이 잘 생겨요.', fix: ['보폭을 줄이고 발을 더 자주 디디기', '발이 몸 바로 아래에 떨어지게', '무릎을 살짝 굽힌 채 발 가운데로 착지', '발소리가 작게 나도록'], p: t => ({ t, over: 1 }) },
+    back: { name: '상체가 뒤로 젖혀짐', warn: true, danger: [['back', [0]]], desc: '지치면 턱이 들리고 상체가 뒤로 젖혀져요. 엉덩이는 뒤에 남아요.',
+      why: '몸이 뒤로 젖혀지면 앞으로 나가는 힘을 쓰지 못해 더 빨리 지쳐요. 허리도 뒤로 꺾여 허리가 아플 수 있어요.', fix: ['턱을 당기고 시선은 앞쪽 바닥', '배에 살짝 힘 주기', '몸 전체를 발목부터 앞으로 기울이기', '지치면 빠르기를 줄이기'], p: t => ({ t, back: 1 }) },
+    cross: { name: '팔이 몸 앞을 가로지름', warn: true, desc: '팔을 앞뒤가 아니라 몸 앞을 가로질러 좌우로 흔들어요. 어깨와 몸통도 같이 비틀려요.',
+      why: '팔이 좌우로 흔들리면 몸통이 따라 비틀려 힘이 옆으로 새요. 같은 빠르기로 달려도 더 힘들어요.', fix: ['손이 바지 옆선을 스치듯 앞뒤로', '어깨 힘 빼기', '주먹은 달걀을 쥐듯 가볍게'], p: t => ({ t, cross: 1 }) },
+  },
+  spec(q) { const ph = TAU * clockLoop(.72), feet = {}, o = q.over || 0, b = q.back || 0, x = q.cross || 0;
+    for (const s of [1, -1]) { const an = wrapA(ph + (s === 1 ? 0 : Math.PI)), lift = Math.max(0, Math.sin(an));
+      const z = -.12 * Math.cos(an) - .02 + o * .2 * Math.max(0, -Math.cos(an)), late = an > Math.PI / 2 && an < Math.PI;
+      let ft = footStand(s * .1, z, 30 * lift * (late ? 1 - o : 1), s);
+      const tu = o * 24 * (late ? (an - Math.PI / 2) / (Math.PI / 2) : an >= Math.PI && an < 1.5 * Math.PI ? 1 - (an - Math.PI) / (Math.PI / 2) : 0);
+      if (tu > 0) ft = toeUp(ft, tu);
+      for (const k in ft) ft[k].y += .2 * lift * (late ? 1 - .5 * o : 1); feet[s] = ft; }
+    const lean = 8 - 22 * b, arm = s => 35 * Math.cos(ph + (s === 1 ? 0 : Math.PI));
+    return { feet, hip: V(0, .92 + .025 * Math.cos(2 * ph) - .03 * o, -.04 * b), low: lean, up: lean + 2 - 4 * b, head: 4 - 12 * b, heart: heartAt(q.t), air: false, kneePole: sym(s => V(s * .1, 0, 1)),
+      arms: { mode: 'angle', flex: [arm(1), arm(-1)], elbow: 80, abd: [5 - x * 30 * Math.max(0, arm(1) / 35), 5 - x * 30 * Math.max(0, arm(-1) / 35)] }, q }; },
+  act: (v, P) => ({ calf: v === 'over' ? .45 : .65, quad: v === 'over' ? .7 : .5, glute: .45, ham: .45, abs: v === 'back' ? .15 : .4 }),
+  readouts: [['달린 시간', P => P.q.t * 12, '분'], ['심박수', P => P.heart, '회/분']],
+  notes: { calf: { good: '발 가운데로 내려 종아리와 아킬레스힘줄이 용수철처럼 충격을 받았다가 되돌려 줘요.', over: '발뒤꿈치로 먼저 닿으면 종아리 용수철을 못 쓰고 충격이 무릎으로 가요.' },
+    abs: { good: '배에 살짝 힘을 주면 몸통이 흔들리지 않아요.', back: '복부 힘이 빠져 상체가 뒤로 젖혀져요.' } } };
+
+const WALK = { name: '빠르게 걷기', sceneLabel: '빠르게 걷기', env: 'gym', cycle: 'loop', period: 12, range: ['출발', '12분'], cam: { y: .85, z: 0, dist: 3.6 }, defaultView: 'side',
+  muscles: ['calf', 'quad', 'glute', 'ham', 'abs'],
+  variants: {
+    good: { name: '팔을 흔들며 빠르게', desc: '달리기가 아직 힘들면 빠르게 걷기부터 시작해요. 걸을 때는 발뒤꿈치 → 발바닥 → 발끝 순서로 굴러가듯 디뎌요(달리기와 달라요). 팔꿈치를 굽혀 힘차게 흔들면 숨이 조금 찰 만큼 빨라져요.',
+      checks: ['발뒤꿈치 → 발끝으로 굴러가듯', '팔꿈치 굽혀 힘차게 흔들기', '말은 할 수 있지만 노래는 힘든 빠르기', '등굣길, 계단 오르기도 좋아요'], p: t => ({ t }) },
+  },
+  spec(q) { const ph = TAU * clockLoop(1.05), feet = {};
+    for (const s of [1, -1]) { const an = wrapA(ph + (s === 1 ? 0 : Math.PI)), lift = Math.max(0, Math.sin(an));
+      let ft = footStand(s * .1, -.22 * Math.cos(an), an < Math.PI / 2 ? 25 * lift : 0, s);
+      const tu = an > Math.PI / 2 && an < Math.PI ? 15 * (an - Math.PI / 2) / (Math.PI / 2) : an >= Math.PI && an < 1.3 * Math.PI ? 15 * (1 - (an - Math.PI) / (.3 * Math.PI)) : 0;
+      if (tu > 0) ft = toeUp(ft, tu);
+      for (const k in ft) ft[k].y += .07 * lift; feet[s] = ft; }
+    return { feet, hip: V(0, .94 + .012 * Math.cos(2 * ph), 0), low: 3, up: 4, head: 3, heart: heartAt(q.t, 75, 120), air: false, kneePole: sym(s => V(s * .1, 0, 1)),
+      arms: { mode: 'angle', flex: [30 * Math.cos(ph), 30 * Math.cos(ph + Math.PI)], elbow: 75, abd: 6 }, q }; },
+  act: () => ({ calf: .45, quad: .3, glute: .35, ham: .3, abs: .25 }),
+  readouts: [['걸은 시간', P => P.q.t * 12, '분'], ['심박수', P => P.heart, '회/분']] };
+
+const ROPE = { name: '줄넘기', sceneLabel: '줄넘기 모아 뛰기', env: 'gym', cycle: 'loop', period: 10, range: ['시작', '3분'], cam: { y: .9, z: 0, dist: 4 }, defaultView: 'diag',
+  muscles: ['calf', 'quad', 'glute', 'abs', 'delt'], dangerShow: () => 1,
+  variants: {
+    good: { name: '낮게, 발 앞쪽으로', desc: '두 발을 모아 발 앞쪽으로 낮게(2~3cm) 뛰어요. 무릎은 살짝 굽혀 용수철처럼 쓰고, 팔꿈치는 옆구리에 붙인 채 손목으로 줄을 돌려요. 줄이 발밑을 지날 때만 살짝 떠요.',
+      checks: ['발 앞쪽으로 착지', '줄이 지나갈 만큼만 낮게', '팔꿈치는 옆구리에, 손목으로 돌리기', '일정한 박자로'], p: t => ({ t }) },
+    high: { name: '너무 높이 뜀', warn: true, desc: '줄에 걸릴까 봐 무릎을 끌어올리며 높이 뛰어요.',
+      why: '한 번 뛸 때마다 힘을 너무 많이 써서 금방 숨이 차고 다리가 지쳐요. 높이 떨어진 만큼 착지 충격도 커요.', fix: ['줄 두께만큼만 뜬다는 느낌', '무릎은 살짝만 굽히기', '박자를 세며 리듬 타기'], p: t => ({ t, high: 1 }) },
+    heel: { name: '발뒤꿈치로 착지', danger: [['impact', [1, -1]]], desc: '무릎을 편 채 발바닥 전체나 발뒤꿈치로 쿵쿵 내려와요.',
+      why: '발목과 무릎의 용수철을 쓰지 못해 충격이 무릎·허리·머리까지 올라가요. 오래 하면 정강이와 무릎이 아파요.', fix: ['발 앞쪽으로 먼저 닿기', '무릎은 살짝 굽힌 채', '발소리가 작게'], p: t => ({ t, heel: 1 }) },
+    wide: { name: '팔을 크게 돌림', warn: true, desc: '줄을 어깨로 크게 돌려 팔이 몸에서 멀리 벌어져요.',
+      why: '어깨가 금방 지치고, 줄이 짧아져 발에 자주 걸려요.', fix: ['팔꿈치를 옆구리에 붙이기', '손은 허리 옆, 손목으로 작은 원 그리기'], p: t => ({ t, wide: 1 }) },
+  },
+  spec(q) { const c = clockLoop(.9), hop = Math.abs(Math.sin(TAU * c)), hi = q.high || 0, he = q.heel || 0, w = q.wide || 0, H = .07 + .16 * hi;
+    const feet = sym(s => { const ft = footStand(s * .08, 0, 18 * (1 - he) * hop + (he ? 4 * hop : 0), s); for (const k in ft) ft[k].y += H * hop; return ft; });
+    const a = 7 * (1 - hop) * (1 - .7 * he) + 25 * hi * hop, k = 16 * (1 - hop) * (1 - .75 * he) + 70 * hi * hop, th = TAU * (2 * c - .5);
+    return { feet, hip: chainUp(feet[1].ankle, a, k), low: 2 + 6 * hi * hop, up: 2, head: 0, heart: heartAt(q.t, 85, 165), air: false, kneePole: sym(s => V(s * .2, 0, 1)), ropeTh: th,
+      arms: { mode: 'angle', flex: 8 + 14 * w + 6 * Math.sin(th), abd: 28 + 32 * w, elbow: 75 - 55 * w }, q }; },
+  act: (v, P) => ({ calf: v === 'heel' ? .45 : .8, quad: v === 'high' ? .65 : .4, glute: v === 'high' ? .5 : .3, abs: .4, delt: v === 'wide' ? .75 : .3 }),
+  readouts: [['뛴 시간', P => P.q.t * 3, '분'], ['심박수', P => P.heart, '회/분']],
+  notes: { calf: { good: '발 앞쪽으로 뛰면 종아리가 쉬지 않고 일해요. 다음 날 종아리가 뻐근한 까닭이에요.', heel: '발뒤꿈치로 내려오면 종아리가 충격을 받아 주지 못해요.' } } };
+
+const JACK = { name: '점핑 잭', sceneLabel: '점핑 잭', env: 'gym', cycle: 'loop', period: 10, range: ['시작', '1분'], cam: { y: .9, z: 0, dist: 4 }, defaultView: 'front',
+  muscles: ['calf', 'gmed', 'add', 'delt', 'abs'],
+  variants: {
+    good: { name: '팔다리를 함께 벌리고 모으기', desc: '뛰면서 다리를 어깨너비보다 넓게 벌리고 동시에 두 팔을 옆으로 올려 머리 위에서 모아요. 다시 뛰며 다리를 모으고 팔을 내려요. 준비 운동으로도 좋아요.',
+      checks: ['발 앞쪽으로 가볍게 착지', '무릎은 발끝 방향', '팔은 쭉 펴서 머리 위까지', '박자에 맞춰 일정하게'], p: t => ({ t }) },
+  },
+  spec(q) { const c = clockLoop(1), open = .5 - .5 * Math.cos(TAU * c), hop = Math.abs(Math.sin(TAU * c)), wx = .09 + .2 * open;
+    const feet = sym(s => { const ft = footStand(s * wx, 0, 15 * hop, s, 12 * open); for (const k in ft) ft[k].y += .06 * hop; return ft; });
+    const hip = widen(chainUp(feet[1].ankle, 5 * (1 - hop), 14 * (1 - hop)), feet[1].ankle, wx);
+    return { feet, hip, low: 2, up: 2, head: 0, heart: heartAt(q.t, 85, 150), air: false, kneePole: sym(s => V(s * .35, 0, 1)), arms: { mode: 'angle', flex: 0, abd: 12 + 150 * open, elbow: 8 }, q }; },
+  act: (v, P) => ({ calf: .7, gmed: .55, add: .45, delt: .6, abs: .35 }),
+  readouts: [['뛴 시간', P => P.q.t * 60, '초'], ['심박수', P => P.heart, '회/분']] };
+
+const HIGHKNEE = { name: '제자리 무릎 높이 뛰기', sceneLabel: '하이 니', env: 'gym', cycle: 'loop', period: 10, range: ['시작', '30초'], cam: { y: .85, z: 0, dist: 3.8 }, defaultView: 'diag',
+  muscles: ['quad', 'calf', 'abs', 'glute', 'ham'],
+  variants: {
+    good: { name: '무릎을 허리 높이까지', desc: '제자리에서 달리듯 무릎을 번갈아 허리 높이까지 들어 올려요. 상체는 곧게 세우고 팔을 힘차게 흔들어요. 짧은 시간에 심장을 빨리 뛰게 해서 인터벌 운동에 자주 써요.',
+      checks: ['상체는 곧게, 뒤로 젖히지 않기', '허벅지가 바닥과 수평이 될 만큼', '발 앞쪽으로 가볍게', '팔은 다리와 반대로 힘차게'], p: t => ({ t }) },
+  },
+  spec(q) { const ph = TAU * clockLoop(.62), feet = {};
+    for (const s of [1, -1]) { const lift = Math.max(0, Math.sin(ph + (s === 1 ? 0 : Math.PI))), ft = footStand(s * .1, .02 + .36 * lift, 10 + 25 * lift, s); for (const k in ft) ft[k].y += .42 * lift; feet[s] = ft; }
+    const ra = s => -38 * Math.sin(ph + (s === 1 ? 0 : Math.PI)) + 12;
+    return { feet, hip: V(0, .93 + .02 * Math.abs(Math.cos(ph)), 0), low: 0, up: 1, head: 0, heart: heartAt(q.t, 90, 170), air: false, kneePole: sym(s => V(s * .1, .3, 1)),
+      arms: { mode: 'angle', flex: [ra(1), ra(-1)], elbow: 85, abd: 6 }, q }; },
+  act: () => ({ quad: .6, calf: .7, abs: .6, glute: .35, ham: .4 }),
+  readouts: [['뛴 시간', P => P.q.t * 30, '초'], ['심박수', P => P.heart, '회/분']] };
+
+const CBURPEE = { ...BURPEE, sceneLabel: '버피 (심폐)', variants: { ...BURPEE.variants,
+  good: { ...BURPEE.variants.good, desc: '🫀 온몸을 크게 움직여 짧은 시간에 심장을 가장 빨리 뛰게 하는 운동이에요. 쪼그려 앉아 손 짚기 → 발 뒤로 플랭크 → 푸시업 → 발 당기기 → 일어서며 점프. 20초 하고 10초 쉬는 인터벌로 하면 심폐지구력이 빠르게 길러져요.',
+    checks: ['플랭크에서 몸은 일직선', '점프 후 무릎 굽혀 착지', '숨은 참지 말고 계속 쉬기', '지치면 푸시업이나 점프를 빼고'] } } };
+
+MOVES.cardio = { name: '달리기·줄넘기', pattern: '심장과 폐로 오래 움직이기', uses: null,
+  scenes: [['base', '기본', RUN], ['walk', '일상', WALK], ['rope', '응용', ROPE], ['jack', '응용', JACK], ['highknee', '응용', HIGHKNEE], ['burpee', '응용', CBURPEE]],
+  quiz: [['달릴 때 발은 어디에 내려놓아야 할까요?', ['몸 바로 아래에 발 가운데로', '몸보다 멀리 앞에 발뒤꿈치로', '최대한 큰 보폭으로'], 0, '발이 몸보다 앞에 떨어지면 브레이크가 걸리고 충격이 무릎으로 가요.'],
+    ['줄넘기를 오래 하려면 얼마나 높이 뛰어야 할까요?', ['줄이 지나갈 만큼만 낮게', '무릎을 가슴까지 올리며 높게', '높을수록 좋다'], 0, '높이 뛸수록 힘이 많이 들고 착지 충격도 커요.'],
+    ['심폐지구력을 기르는 알맞은 빠르기는?', ['옆 사람과 말은 할 수 있을 정도', '숨이 차서 말을 전혀 못 할 정도', '숨이 하나도 안 찰 정도'], 0, '숨이 조금 차지만 말할 수 있는 빠르기로 20분 이상 하면 좋아요.'],
+    ['달리기와 걷기에서 발이 닿는 순서가 다른 것은?', ['걷기는 발뒤꿈치부터, 달리기는 발 가운데로', '둘 다 발끝부터', '둘 다 발뒤꿈치로 쿵'], 0, '걷기는 발뒤꿈치→발끝으로 굴러가고, 달리기는 발 가운데로 가볍게 내려요.']] };
+EXMAP.심폐 = [['cardio:walk', 1], ['cardio:jack', 1], ['cardio:base', 2], ['cardio:rope', 2], ['cardio:highknee', 2], ['cardio:burpee', 3]];
+
+const LAB_VERBS = ['앉기', '한 발 딛기', '숙이기', '밀기', '당기기', '버티기', '던지기', '오래 뛰기', '들고 걷기', '일어서기'];
 const labBase = path => { const [m, sc] = path.split(':'), e = MOVES[m].scenes?.find(x => x[0] === sc); return e ? e[2] : MOVES[m]; };
 function labDef(path, o = {}) {
   const B = labBase(path), d = { ...B, bar: false, scenes: undefined, uses: undefined, bodyMap: undefined };
@@ -3191,7 +3302,7 @@ const LAB_LIST = [
   ['mb-over', 'mb', '밀기', '머리 위로 밀어 던지기', 'pushup:toss', '공을 이마 위에서 두 손으로 위로 밀어 올려요. 숄더 프레스처럼 위로 미는 동작이에요.'],
 ].map(([key, tool, verb, name, path, cue, o]) => ({ key, tool, verb, name, path, cue, custom: !!o?.tool, def: o ? labDef(path, { ...o, name }) : { ...labBase(path), name, sceneLabel: name } }));
 // 교과서에 있는 장면을 모두 실험실로: 쓰는 도구를 보고 자동으로 나누기
-{ const VERB_OF = { squat: '앉기', lunge: '한 발 딛기', pushup: '밀기', pull: '당기기', hinge: '숙이기', plank: '버티기', throw: '던지기' }, GO = ['기본', '응용', '일상', '스포츠', '원리'];
+{ const VERB_OF = { squat: '앉기', lunge: '한 발 딛기', pushup: '밀기', pull: '당기기', hinge: '숙이기', plank: '버티기', throw: '던지기', cardio: '오래 뛰기' }, GO = ['기본', '응용', '일상', '스포츠', '원리'];
   const grpOf = path => { const [m, sc] = path.split(':'); return MOVES[m].scenes?.find(x => x[0] === sc)?.[1] || '기본'; };
   LAB_LIST.forEach(x => { x.g = grpOf(x.path); });
   const seen = new Set(LAB_LIST.filter(x => !x.custom).map(x => x.path).concat(['squat:goblet']));
@@ -3745,6 +3856,7 @@ class Figure {
     this.heart = new THREE.Mesh(new THREE.SphereGeometry(.05, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff2d55, depthTest: false })); this.heart.renderOrder = 11; this.g.add(this.heart);
     this.pack = new THREE.Mesh(new THREE.BoxGeometry(.3, .38, .17), new THREE.MeshStandardMaterial({ color: 0x3b6fb0, roughness: .8 })); this.pack.castShadow = true; this.g.add(this.pack);
     this.ball = new THREE.Mesh(new THREE.SphereGeometry(.12, 24, 16), new THREE.MeshStandardMaterial({ color: 0xe8590c, roughness: .7 })); this.ball.castShadow = true; this.g.add(this.ball);
+    this.rope = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0x2a78c4, roughness: .6 })); this.rope.castShadow = true; this.rope.visible = false; this.g.add(this.rope);
     const dm = new THREE.MeshStandardMaterial({ color: 0x343a40, roughness: .5 }), hm = new THREE.MeshStandardMaterial({ color: 0xadb5bd, metalness: .6, roughness: .3 });
     this.dumbs = [0, 1].map(() => { const g = new THREE.Group(), h = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .2, 10), hm); h.rotation.z = Math.PI / 2; g.add(h);
       for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .04, 18), dm); p.rotation.z = Math.PI / 2; p.position.x = sx * .085; p.castShadow = true; g.add(p); g.userData[sx] = p; }
@@ -3784,6 +3896,9 @@ class Figure {
     this.heart.visible = !!P.heart; if (P.heart) { this.heart.position.copy(F.up.A).addScaledVector(F.up.d, F.up.len * .7).addScaledVector(F.up.front, .11).addScaledVector(F.up.side, .04); this.heart.scale.setScalar(1 + .45 * Math.max(0, Math.sin(time * P.heart / 60 * 2 * Math.PI))); }
     this.pack.visible = !!P.pack; if (P.pack) { this.pack.position.copy(F.up.A).addScaledVector(F.up.d, F.up.len * .45 - P.pack.drop).addScaledVector(F.up.front, -.19); this.pack.quaternion.copy(F.up.q); }
     this.ball.visible = !!P.ball; if (P.ball) this.ball.position.copy(P.ball);
+    this.rope.visible = P.ropeTh != null; if (this.rope.visible) { const a = P.side[1].wr, b = P.side[-1].wr, ctr = a.clone().add(b).multiplyScalar(.5), R = Math.max(.5, ctr.y - .015), th = P.ropeTh, dir = V(0, -Math.cos(th), -Math.sin(th)), pts = [];
+      for (let i = 0; i <= 28; i++) { const u = i / 28, w = Math.sin(Math.PI * u), p = a.clone().lerp(b, u).addScaledVector(dir, R * Math.pow(w, .55)); p.x *= 1 + .5 * w; pts.push(p); }
+      this.rope.geometry.dispose(); this.rope.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, .007, 5, false); }
     this.dumbs.forEach((d, i) => { d.visible = !!P.dumb; if (!P.dumb) return; const r = .035 + P.dumb * .0065; d.userData[1].scale.set(r, 1 + P.dumb * .05, r); d.userData[-1].scale.set(r, 1 + P.dumb * .05, r); d.position.copy(P.side[i ? -1 : 1].wr); });
     this.bar.visible = !!M.bar; this.kb.visible = !!P.hold || !!P.kbHands || !!P.kbR; if (P.kbR) this.kb.position.copy(P.side[1].wr); if (P.hold) this.kb.position.copy(P.hold); if (P.kbHands) this.kb.position.copy(P.side[1].wr).add(P.side[-1].wr).multiplyScalar(.5);
     this.barbell.visible = !!P.barbell; if (P.barbell) { const pr = typeof P.barbell === 'number' ? P.barbell / .225 : 1; this.barbell.children.forEach(c => { if (c.userData.plate) c.scale.set(pr, 1, pr); }); const a = P.side[1].wr, b = P.side[-1].wr; this.barbell.position.copy(a).add(b).multiplyScalar(.5); this.barbell.quaternion.setFromUnitVectors(V(0, 1, 0), a.clone().sub(b).normalize()); }
@@ -3832,7 +3947,7 @@ const $ = id => document.getElementById(id);
   document.querySelectorAll('#panes button').forEach(b => b.onclick = () => showPane(b.dataset.p)); if (BOOK3D) document.querySelector('aside').dataset.p = 'all'; }
 const miniL = $('miniL'); $('miniT').onclick = () => { const c = $('mini').classList.toggle('closed'); $('miniT').setAttribute('aria-expanded', !c); $('miniT').textContent = c ? '일하는 근육 ▸' : '일하는 근육 ▾'; resize(); };
 const movesEl = $('moves'), tabs = $('tabs'), mlist = $('mlist'), usesEl = $('uses');
-const NAV = [['움직임', ['squat', 'lunge', 'pushup', 'pull', 'throw', 'hinge', 'plank']], ['이론', ['fitness', 'train']], ['근육으로 찾기', ['body']]];
+const NAV = [['움직임', ['squat', 'lunge', 'pushup', 'pull', 'throw', 'hinge', 'plank', 'cardio']], ['이론', ['fitness', 'train']], ['근육으로 찾기', ['body']]];
 movesEl.innerHTML = NAV.map(([t, ks]) => `<div class="navg"><span class="navt">${t}</span><div class="navb">${ks.map(k => `<button type="button" class="move" data-m="${k}" title="${MOVES[k].pattern}">${MOVES[k].name}</button>`).join('')}</div></div>`).join('');
 movesEl.insertAdjacentHTML('beforeend', `<label class="mselw"><select class="msel" id="moveSel" aria-label="움직임 고르기">${NAV.map(([t, ks]) => `<optgroup label="${t}">${ks.map(k => `<option value="${k}">${MOVES[k].name}</option>`).join('')}</optgroup>`).join('')}</select></label><button type="button" class="landx" id="landX" hidden aria-label="전체 화면 끝내기">✕</button>`);
 $('moveSel').onchange = e => setMove(e.target.value);
@@ -3870,6 +3985,11 @@ const STEPS = {
   'hinge:base': [[0, '준비', '골반 너비로 서서 무릎을 살짝만 굽혀요. 가슴을 펴고 배에 힘을 줘요.'], [.5, '고관절 접기', '엉덩이를 뒤 벽에 대듯이 뒤로 빼며 상체를 숙여요. 무릎은 더 굽히지 않아요.'], [1, '가장 낮은 자세', '등을 곧게 편 채 허벅지 뒤가 당길 때까지 숙여요. 막대나 무게는 다리에 가깝게 둬요.'], [.5, '일어서기', '엉덩이를 앞으로 밀며 일어서요. 허리가 아니라 엉덩이 힘으로 올라와요.']],
   'plank:base': [[0, '자세 만들기', '팔꿈치를 어깨 바로 아래에 두고 발끝을 세워 몸을 들어요.'], [.2, '일직선 맞추기', '머리, 어깨, 엉덩이, 발뒤꿈치가 한 줄이 되게 해요. 시선은 손 사이 바닥이에요.'], [.6, '버티기', '배와 엉덩이에 힘을 주고 숨을 참지 말고 고르게 쉬어요.'], [1, '끝내기', '허리가 처지기 시작하면 바로 멈춰요. 무너진 자세로 버티는 것보다 짧게 여러 번이 좋아요.']] };
 STEPS['pushup:press'] = [[0, '어깨 높이로 들기', '덤벨을 어깨 높이에 들고 발을 골반 너비로 벌려 서요. 손바닥은 앞을 봐요.'], [.15, '배에 힘 주기', '배와 엉덩이에 힘을 주고 갈비뼈를 내려 몸통을 곧게 고정해요.'], [.6, '귀 옆으로 밀기', '덤벨이 귀 옆을 지나 머리 위로 곧게 올라가게 밀어요.'], [1, '머리 위에서 멈춤', '팔을 다 펴면 덤벨이 어깨 바로 위에 와요. 천천히 어깨 높이로 내려요.']];
+STEPS['cardio:base'] = [[0, '바르게 서기', '발을 골반 너비로 벌리고 서서 시선은 15~20m 앞을 봐요. 어깨 힘을 빼요.'], [.15, '발목부터 기울이기', '허리를 굽히지 말고 몸 전체를 발목부터 살짝 앞으로 기울이면 저절로 발이 나가요.'], [.35, '몸 아래에 착지', '발은 몸 바로 아래에, 발 가운데로 가볍게 내려놓아요. 발소리가 작을수록 좋아요.'], [.55, '팔 흔들기', '팔꿈치를 90°쯤 굽혀 앞뒤로 흔들어요. 오른발이 나갈 때 왼팔이 나가요.'], [.8, '숨 고르기', '코와 입으로 리듬 있게 숨 쉬어요. 옆 사람과 말할 수 있을 빠르기를 지켜요.']];
+STEPS['cardio:walk'] = [[0, '바르게 서기', '가슴을 펴고 시선은 앞을 봐요.'], [.3, '굴러가듯 딛기', '발뒤꿈치가 먼저 닿고 발바닥, 발끝 순서로 굴러가요.'], [.6, '팔 힘차게', '팔꿈치를 굽혀 앞뒤로 힘차게 흔들면 걸음이 빨라져요.'], [.9, '빠르기 확인', '말은 할 수 있지만 노래는 힘든 정도면 알맞아요.']];
+STEPS['cardio:rope'] = [[0, '줄 길이 맞추기', '줄 가운데를 한 발로 밟고 손잡이를 당겼을 때 겨드랑이 높이면 알맞아요.'], [.2, '준비 자세', '줄을 발뒤꿈치 뒤에 두고, 팔꿈치는 옆구리에 붙여 손은 허리 옆에 둬요.'], [.45, '손목으로 돌리기', '어깨가 아니라 손목으로 작은 원을 그리며 줄을 돌려요.'], [.7, '낮게 뛰기', '줄이 발 앞에 올 때 두 발 앞쪽으로 2~3cm만 살짝 떠요.'], [.9, '박자 지키기', '하나, 둘 소리 내어 세며 같은 박자로 이어 가요.']];
+STEPS['cardio:jack'] = [[0, '모으고 서기', '발을 모으고 팔은 몸 옆에 둬요.'], [.35, '벌리며 뛰기', '뛰면서 다리를 넓게 벌리고 팔을 옆으로 올려 머리 위에서 모아요.'], [.7, '모으며 뛰기', '다시 뛰며 다리를 모으고 팔을 내려요.'], [.95, '박자 유지', '발 앞쪽으로 가볍게 착지하며 같은 박자로 이어 가요.']];
+STEPS['cardio:highknee'] = [[0, '곧게 서기', '상체를 곧게 세우고 배에 힘을 줘요.'], [.3, '무릎 들기', '무릎을 번갈아 허리 높이까지 빠르게 들어 올려요.'], [.6, '팔 흔들기', '다리와 반대쪽 팔을 힘차게 앞뒤로 흔들어요.'], [.9, '짧고 세게', '20~30초 힘껏 하고 쉬기를 되풀이해요.']];
 function renderSteps(vk) { const M = state.def, ol = $('vsteps'), st = (vk === 'good' && STEPS[state.m + ':' + state.sc]) || null; ol.hidden = !st;
   ol.innerHTML = !st ? '' : '<li class="sh">따라 해 보기 · 누르면 3D가 그 단계에서 멈춰요</li>' + st.map(([t, ti, tx], i) => `<li><button type="button" data-t="${t}"><span class="sn">${i + 1}</span><span><b>${ti}</b>${tx}</span></button></li>`).join('');
   ol.querySelectorAll('button').forEach(b => b.onclick = () => { state.playing = false; state.t = +b.dataset.t; syncPlay(); slider.value = Math.round(state.t * 1000); ol.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
@@ -4099,10 +4219,10 @@ function book3dGo(i, dir, go) { if (FL) return; const cur = state.book; i = clam
   FL = { dir, to: i, p: 0, swapped: false, go }; }
 setMove('squat'); { const g = camFor('diag'); camera.position.copy(g[0]); controls.target.copy(g[1]); camGoal = null; }
 syncPlay(); slider.value = Math.round(state.t * 1000);
-$("load").remove(); window.__state = state; window.__MOVES = MOVES; window.__build = build; window.__setMove = setMove; window.__setScene = setScene; window.__setVariant = setVariant; window.__ready = true;
+$("load").remove(); window.__state = state; window.__MOVES = MOVES; window.__X = { STEPS, EXMAP, MUSCLES }; window.__build = build; window.__setMove = setMove; window.__setScene = setScene; window.__setVariant = setVariant; window.__ready = true;
 // ---------- 책 모드 ----------
 const BOOK = [
-  { t: '기본 움직임', d: '움직임마다 기본 · 응용 · 일상에서 · 스포츠에서', ch: ['squat', 'lunge', 'pushup', 'pull', 'throw', 'hinge', 'plank'] },
+  { t: '기본 움직임', d: '움직임마다 기본 · 응용 · 일상에서 · 스포츠에서', ch: ['squat', 'lunge', 'pushup', 'pull', 'throw', 'hinge', 'plank', 'cardio'] },
   { t: '체력과 트레이닝', d: '체력 요소와 트레이닝 원리', ch: ['fitness', 'train'] }];
 const PAGES = []; BOOK.forEach((u, ui) => u.ch.forEach((m, ci) => { const M = MOVES[m]; (M.scenes || [['base', '기본', M]]).forEach(([sc, , d]) => PAGES.push({ ui, ci, m, sc, label: d.sceneLabel || M.name, neutral: !!d.neutral })); }));
 const GOALS = {
@@ -4183,7 +4303,7 @@ if (PAPER) {
   { const fl = new THREE.Mesh(new THREE.CircleGeometry(7, 48), new THREE.MeshStandardMaterial({ color: 0xece4d0, roughness: 1 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl);
     const gh = new THREE.GridHelper(14, 28, 0xd6cbb2, 0xe0d7c2); gh.position.y = .002; scene.add(gh); }
   for (const fg of [fig, ...extras]) fg.skin.color.set(0xc3cedb);
-  const MV = ['squat', 'lunge', 'pushup', 'pull', 'throw', 'hinge', 'plank'], SEQ = [];
+  const MV = ['squat', 'lunge', 'pushup', 'pull', 'throw', 'hinge', 'plank', 'cardio'], SEQ = [];
   for (const m of MV) for (const [g, lb] of FRAME) for (const x of MOVES[m].scenes.filter(x => x[1] === g)) SEQ.push({ m, sc: x[0], g, d: x[2], ch: MOVES[m].name, grp: lb });
   for (const m of ['fitness', 'train']) for (const x of MOVES[m].scenes) SEQ.push({ m, sc: x[0], g: null, d: x[2], ch: MOVES[m].name, grp: '' });
   SEQ.push({ m: 'body', sc: 'base', g: null, d: BODYMAP, ch: '몸 지도', grp: '' });
@@ -4242,10 +4362,10 @@ if (PAPER) {
   window.__pbGoScene = (m, sc) => { const i = idxOf(m, sc); if (i >= 0) show(i); };
   // 차례
   let tocCat = '기본', tocMode = 'move', tocMv = 'squat'; try { tocMode = localStorage.getItem('toc-mode') || 'move'; } catch (e) { }
-  const VERB = { squat: ['앉기', '스쿼트'], lunge: ['한 발 딛기', '런지'], hinge: ['숙이기', '힙힌지'], pushup: ['밀기', '푸시업'], pull: ['당기기', '로우·컬'], plank: ['버티기', '플랭크'], throw: ['던지기', '공 던지기'] };
-  const MVO = ['squat', 'lunge', 'hinge', 'pushup', 'pull', 'plank', 'throw'];
+  const VERB = { squat: ['앉기', '스쿼트'], lunge: ['한 발 딛기', '런지'], hinge: ['숙이기', '힙힌지'], pushup: ['밀기', '푸시업'], pull: ['당기기', '로우·컬'], plank: ['버티기', '플랭크'], throw: ['던지기', '공 던지기'], cardio: ['오래 뛰기', '달리기·줄넘기'] };
+  const MVO = ['squat', 'lunge', 'hinge', 'pushup', 'pull', 'plank', 'throw', 'cardio'];
   const MODES = [['move', '동작별'], ['frame', '묶음별'], ['part', '부위별'], ['level', '난이도별']];
-  const PART_N = { 하체: '하체', 상체: '상체', 몸통: '코어', 전신: '전신' };
+  const PART_N = { 하체: '하체', 상체: '상체', 몸통: '코어', 전신: '전신', 심폐: '심폐지구력' };
   function openToc(cat) { if (cat) tocCat = cat; const CATD = { 기본: '움직임마다 가장 기본이 되는 동작', 원리: '동작에 숨어 있는 과학 원리', 응용: '기본 동작을 바꾸거나 도구를 더한 동작', 일상: '생활 속에서 같은 움직임이 쓰이는 장면', 스포츠: '경기에서 같은 움직임이 쓰이는 장면' };
     const n = g => SEQ.filter(p => p.g === g).length, lbOf = g => FRAME.find(fr => fr[0] === g)[1], idx = (m, sc) => SEQ.findIndex(p => p.m === m && p.sc === sc), nm = p => p.d.sceneLabel || p.d.name;
     const row = p => `<button type="button" class="toc-row" data-i="${SEQ.indexOf(p)}"><span>${nm(p)}</span><i></i><b>›</b></button>`;
@@ -4328,7 +4448,7 @@ const RD_ILL = {
 // ---------- 글로 읽는 교과서 (READER): 본문을 읽다가 그림을 누르면 3D가 열림 ----------
 if (READER) {
   document.body.classList.add('reader'); document.documentElement.classList.add('reader');
-  const CH = [['squat', '움직임'], ['lunge', '움직임'], ['pushup', '움직임'], ['pull', '움직임'], ['throw', '움직임'], ['hinge', '움직임'], ['plank', '움직임'], ['fitness', '이론'], ['train', '이론']];
+  const CH = [['squat', '움직임'], ['lunge', '움직임'], ['pushup', '움직임'], ['pull', '움직임'], ['throw', '움직임'], ['hinge', '움직임'], ['plank', '움직임'], ['cardio', '움직임'], ['fitness', '이론'], ['train', '이론']];
   const esc = x => String(x ?? '');
   const root = document.createElement('div'); root.className = 'rd'; root.id = 'rd';
   root.innerHTML = `<header class="rd-top">${HYBRID ? '<button type="button" class="rd-toc-btn" id="rdToc" aria-label="차례">☰ 차례</button>' : ''}<span class="rd-logo">움직임 교과서</span><label class="rd-sel"><select id="rdCh" aria-label="단원 고르기">${CH.map(([k, g], i) => `<option value="${k}">${i + 1}. ${MOVES[k].name}</option>`).join('')}<option value="ex">💪 운동 모음</option></select></label></header>
@@ -4437,7 +4557,7 @@ if (READER) {
     document.body.classList.add('v2');
     const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, lss = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
 
-    const UNITN = { squat: '1 · 앉기', lunge: '2 · 한 발 딛기', hinge: '3 · 숙이기', pushup: '4 · 밀기', pull: '5 · 당기기', plank: '6 · 버티기', throw: '7 · 던지기', fitness: '체력 요소', train: '트레이닝 원리', body: '몸 지도' };
+    const UNITN = { squat: '1 · 앉기', lunge: '2 · 한 발 딛기', hinge: '3 · 숙이기', pushup: '4 · 밀기', pull: '5 · 당기기', plank: '6 · 버티기', throw: '7 · 던지기', cardio: '8 · 오래 뛰기', fitness: '체력 요소', train: '트레이닝 원리', body: '몸 지도' };
     $('nvTitle').insertAdjacentHTML('beforebegin', '<span class="v2-unit" id="v2Unit"></span>');
     const v2Unit = () => { const u = UNITN[state.m]; $('v2Unit').textContent = u ? (/^\d/.test(u) ? '단원 ' + u : u) : ''; $('v2Unit').hidden = !u; };
     new MutationObserver(v2Unit).observe($('nvTitle'), { childList: true, characterData: true, subtree: true }); v2Unit();

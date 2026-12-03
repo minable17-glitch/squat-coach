@@ -50,7 +50,7 @@
 <body>
 <header class="top"><button type="button" class="tb" id="toStart" aria-label="시작 화면">🏠</button><button type="button" class="tb" id="tocBtn">☰ 차례</button><span class="unit" id="unitName"></span>
   <div class="tabs" id="tabs"><button type="button" data-g="기본">기본</button><button type="button" data-g="응용">응용</button><button type="button" data-g="일상">일상</button><button type="button" data-g="스포츠">스포츠</button></div>
-  <button type="button" class="tb" id="findBtn" aria-label="찾기">⌕<span class="tx"> 찾기</span></button><a class="tb" id="toScreen" href="hybrid.html" style="text-decoration:none">📱 앱 화면</a><span class="pgn" id="pg"></span><button type="button" class="tb" id="zoomBtn" aria-pressed="false" aria-label="돋보기">🔍</button></header>
+  <button type="button" class="tb" id="findBtn" aria-label="찾기">⌕<span class="tx"> 찾기</span></button><a class="tb" id="toScreen" href="hybrid.html" style="text-decoration:none" aria-label="앱 화면으로 보기">📱<span class="tx"> 앱 화면</span></a><span class="pgn" id="pg"></span><button type="button" class="tb" id="zoomBtn" aria-pressed="false" aria-label="돋보기">🔍</button></header>
 <div class="stage" id="stage"><div class="book" id="book"></div></div>
 <p class="zhint" id="zhint" hidden></p>
 <nav class="nav"><button type="button" id="prev" aria-label="앞쪽">‹</button><button type="button" id="next" aria-label="뒤쪽">›</button></nav>
@@ -177,9 +177,9 @@ D.units.forEach((U, ui) => {
 });
 // 목차 데이터
 const IX = []; D.units.forEach(U => { if (U.kind === 'theory') U.items.forEach(it => IX.push([it.name, it.scene, U.verb, '기본', '전신', 0]));
-  else U.scenes.forEach(s => { const lv = D.lv[`${U.m}:${s.sc}`]; IX.push([s.sc === 'base' ? s.name : s.name, `s-${U.m}-${s.sc}`, U.verb, s.g === '원리' ? '응용' : s.g, lv ? lv[0] : (U.m === 'plank' ? '몸통' : U.m === 'pushup' || U.m === 'pull' ? '상체' : U.m === 'throw' ? '전신' : '하체'), lv ? lv[1] : 0]); }); });
+  else U.scenes.forEach(s => { const lv = D.lv[`${U.m}:${s.sc}`]; IX.push([s.sc === 'base' ? s.name : s.name, `s-${U.m}-${s.sc}`, U.verb, s.g === '원리' ? '응용' : s.g, lv ? lv[0] : (U.m === 'plank' ? '몸통' : U.m === 'pushup' || U.m === 'pull' ? '상체' : U.m === 'throw' ? '전신' : U.m === 'cardio' ? '심폐' : '하체'), lv ? lv[1] : 0]); }); });
 const MODES = { verb: ['동작별'], grp: ['묶음별'], part: ['부위별'] };
-const PART = { 하체: ['squat', 'lunge', 'hinge'], 상체: ['pushup', 'pull'], 몸통: ['plank'], 전신: ['throw'], 체력과_트레이닝: ['fitness', 'train'] };
+const PART = { 하체: ['squat', 'lunge', 'hinge'], 상체: ['pushup', 'pull'], 몸통: ['plank'], 전신: ['throw'], 심폐지구력: ['cardio'], 체력과_트레이닝: ['fitness', 'train'] };
 let tmode = 'verb'; try { tmode = localStorage.getItem('book-toc2') || 'verb'; } catch (e) { } if (!MODES[tmode]) tmode = 'verb';
 // ---------- 쪽 나누기 ----------
 const UNAME = Object.fromEntries(D.units.map((u, i) => [u.m, [`단원 ${i + 1} · ${u.verb}`, u.name, u.sec]]));
