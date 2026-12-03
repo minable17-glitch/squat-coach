@@ -5,7 +5,7 @@
 - `dev/app.html` : 앱 껍데기(탭 + 시작 화면) → `textbook/index.html`
 - `dev/bk/` : 책 화면. `build.py`(tpl.html + style.css + data.json + shots) → `textbook/book_demo.html`
 - 빌드 스크립트 안의 경로(OUT, three 위치 등)는 작업 환경에 맞게 고쳐 써야 함
-- 바꿀 때마다 `textbook/sw.js`의 캐시 번호 올리기 (지금 v50)
+- 바꿀 때마다 `textbook/sw.js`의 캐시 번호 올리기 (지금 v51)
 
 - `dev/train.html` : 훈련장 원본. 고친 뒤 `build_paper.py` 끝부분과 같은 방식으로 `textbook/train.html`을 만듦 (BOOK 주소를 hybrid.html로 바꾸고 HEAD·SW를 붙임)
 
@@ -77,3 +77,11 @@
 - 책: `dev/bk/data.json` 에 cardio 단원(spread, clusters) 추가, 그림 `bk/shots/cardio-*.png`. `bk/build.py` 의 B 는 이제 `dev/bk/`
 - 책 머리줄 "📱 앱 화면" 글자가 세로 폰에서 넘치던 것 고침(span.tx)
 - `sw.js` 캐시 v50
+
+## 2026-12-03 당기기 단원에 악력(쥐는 힘) 묶음
+- 응용: grip 악력 측정(PAPS, 바른/팔꿈치 굽힘/몸에 붙이고 숙임), hang 철봉 매달리기(바른/어깨 으쓱), flexhang 굽힌 팔 매달리기, towel 수건 매달리기, carry 파머스 캐리(버티기 단원 것을 함께 씀). 일상: ball 공 쥐기. 스포츠: tug 줄다리기(바른/팔로만)
+- 소품: PROPS.hbar(철봉, BAR_Y=2.5), towel, tug(줄). 손 도구: tool 'dyn'(악력계, 바늘이 squeeze 따라 돎), 'sball'(공이 squeeze 따라 찌그러짐)
+- 근육 forearm(전완근, 아래팔) 추가: MUSCLE_SPECS seg 'farm'
+- hangPose(hy, o): 철봉에 매달린 몸. 굽힌 팔은 몸을 뒤로(hz) 빼고 pole 을 아래·앞으로 해야 팔꿈치가 아래로 감
+- 책: pull 단원 scenes 다시 뽑고 clusters 에 "쥐는 힘(악력) 기르기"(대표 hang). 근력 설명에 악력 한 줄
+- `sw.js` 캐시 v51

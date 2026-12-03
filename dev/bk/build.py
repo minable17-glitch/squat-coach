@@ -17,7 +17,7 @@ for u in d['units']:
     units.append(u)
 units.append({'m':'fitness','kind':'theory','verb':'체력 요소','name':'건강과 운동 체력','sec':'Ⅱ. 체력과 트레이닝','intro':'체력은 몸을 움직이는 힘이에요. 오래 달리는 힘, 무거운 것을 드는 힘, 몸을 잘 굽히는 힘처럼 여러 가지로 나뉘어요. 어떤 체력을 기르고 싶은지에 따라 운동 방법이 달라져요.','items':[
  {'name':'심폐지구력','scene':'s-fitness-base','img':'bookdemo/ill_cardio.webp','text':'심장과 폐가 산소를 온몸에 오래 보내는 힘이에요. 오래달리기·줄넘기·수영처럼 숨이 차는 운동을 꾸준히 하면 길러져요.'},
- {'name':'근력','scene':'s-fitness-strength','img':'bookdemo/ill_strength.webp','text':'근육이 한 번에 낼 수 있는 가장 큰 힘이에요. 조금 무거운 무게를 적은 횟수로 들어 기르고, 스쿼트·푸시업이 대표 운동이에요.'},
+ {'name':'근력','scene':'s-fitness-strength','img':'bookdemo/ill_strength.webp','text':'근육이 한 번에 낼 수 있는 가장 큰 힘이에요. 조금 무거운 무게를 적은 횟수로 들어 기르고, 스쿼트·푸시업이 대표 운동이고, 손으로 꽉 쥐는 악력도 근력이에요.'},
  {'name':'근지구력','scene':'s-fitness-endur','img':'bookdemo/ill_endur.webp','text':'근육이 같은 힘을 오래, 여러 번 낼 수 있는 힘이에요. 가벼운 무게를 여러 번 반복하거나 플랭크처럼 오래 버티며 길러요.'},
  {'name':'유연성','scene':'s-fitness-flex','img':'bookdemo/ill_flex.webp','text':'관절이 넓게 움직이는 능력이에요. 몸이 따뜻할 때 천천히 늘이는 스트레칭으로 길러요. 반동을 주지 않아요.'},
  {'name':'순발력','scene':'s-fitness-power','img':'bookdemo/ill_power.webp','text':'짧은 순간에 큰 힘을 내는 능력이에요. 제자리멀리뛰기·점프 스쿼트·공 던지기처럼 빠르고 힘찬 동작으로 길러요.'}]})
