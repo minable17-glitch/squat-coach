@@ -5,7 +5,7 @@
 - `dev/app.html` : 앱 껍데기(탭 + 시작 화면) → `textbook/index.html`
 - `dev/bk/` : 책 화면. `build.py`(tpl.html + style.css + data.json + shots) → `textbook/book_demo.html`
 - 빌드 스크립트 안의 경로(OUT, three 위치 등)는 작업 환경에 맞게 고쳐 써야 함
-- 바꿀 때마다 `textbook/sw.js`의 캐시 번호 올리기 (지금 v51)
+- 바꿀 때마다 `textbook/sw.js`의 캐시 번호 올리기 (지금 v52)
 
 - `dev/train.html` : 훈련장 원본. 고친 뒤 `build_paper.py` 끝부분과 같은 방식으로 `textbook/train.html`을 만듦 (BOOK 주소를 hybrid.html로 바꾸고 HEAD·SW를 붙임)
 
@@ -85,3 +85,11 @@
 - hangPose(hy, o): 철봉에 매달린 몸. 굽힌 팔은 몸을 뒤로(hz) 빼고 pole 을 아래·앞으로 해야 팔꿈치가 아래로 감
 - 책: pull 단원 scenes 다시 뽑고 clusters 에 "쥐는 힘(악력) 기르기"(대표 hang). 근력 설명에 악력 한 줄
 - `sw.js` 캐시 v51
+
+## 2026-12-04 단원 9 · 늘이기(스트레칭) + 모든 동작에 잘못된 자세
+- `MOVES.stretch`(이름 '스트레칭', 동사 '늘이기'): base 앉아 윗몸 앞으로 굽히기(바른/반동/무릎 굽힘), quad 서서 허벅지 앞(바른/무릎 들리고 허리 꺾임), calf 벽 짚고 종아리(바른/뒤꿈치 들림), hipflex 무릎 꿇고 고관절 앞(바른/허리 꺾임), butterfly 나비 자세(바른/퍼덕이며 등 굽힘), tri 머리 뒤 팔(바른/허리 젖히고 고개 숙임), shoulder 쉬는 시간 어깨(일상, 바른/팔꿈치 관절 눌러 당김), legswing 경기 전 다리 흔들기(스포츠, 동적 스트레칭, 바른/세게 차올림)
+- 스트레칭 장면에서 근육 빨간색 = 늘어나는 정도(desc 끝 STR_NOTE). 도우미 footAt(발목, x, pitch), legDir(a)
+- 잘못된 자세가 없던 장면에 추가: 빠르게 걷기(스마트폰 보며 고개 숙임), 점핑 잭(무릎 편 채 쿵), 하이 니(상체 젖힘), 굽힌 팔 매달리기(턱 걸치고 고개 젖힘), 수건 매달리기(어깨 으쓱), 공 쥐기(빠르게 조금씩). 던지기 '원리' 장면(물리 실험)은 자세가 아니라서 그대로
+- 목록: MOVE_ORDER, NAV, 차례, MV, VERB, MVO, PART_N(유연), CH, UNITN('9 · 늘이기'), EXMAP.유연, LAB_VERBS, STEPS stretch:*
+- 책: stretch 단원 spread·clusters, pull·cardio 단원 scenes 다시 뽑음, tpl PART 유연성
+- `sw.js` 캐시 v52

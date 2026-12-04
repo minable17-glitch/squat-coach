@@ -177,9 +177,9 @@ D.units.forEach((U, ui) => {
 });
 // 목차 데이터
 const IX = []; D.units.forEach(U => { if (U.kind === 'theory') U.items.forEach(it => IX.push([it.name, it.scene, U.verb, '기본', '전신', 0]));
-  else U.scenes.forEach(s => { const lv = D.lv[`${U.m}:${s.sc}`]; IX.push([s.sc === 'base' ? s.name : s.name, `s-${U.m}-${s.sc}`, U.verb, s.g === '원리' ? '응용' : s.g, lv ? lv[0] : (U.m === 'plank' ? '몸통' : U.m === 'pushup' || U.m === 'pull' ? '상체' : U.m === 'throw' ? '전신' : U.m === 'cardio' ? '심폐' : '하체'), lv ? lv[1] : 0]); }); });
+  else U.scenes.forEach(s => { const lv = D.lv[`${U.m}:${s.sc}`]; IX.push([s.sc === 'base' ? s.name : s.name, `s-${U.m}-${s.sc}`, U.verb, s.g === '원리' ? '응용' : s.g, lv ? lv[0] : (U.m === 'plank' ? '몸통' : U.m === 'pushup' || U.m === 'pull' ? '상체' : U.m === 'throw' ? '전신' : U.m === 'cardio' ? '심폐' : U.m === 'stretch' ? '유연' : '하체'), lv ? lv[1] : 0]); }); });
 const MODES = { verb: ['동작별'], grp: ['묶음별'], part: ['부위별'] };
-const PART = { 하체: ['squat', 'lunge', 'hinge'], 상체: ['pushup', 'pull'], 몸통: ['plank'], 전신: ['throw'], 심폐지구력: ['cardio'], 체력과_트레이닝: ['fitness', 'train'] };
+const PART = { 하체: ['squat', 'lunge', 'hinge'], 상체: ['pushup', 'pull'], 몸통: ['plank'], 전신: ['throw'], 심폐지구력: ['cardio'], 유연성: ['stretch'], 체력과_트레이닝: ['fitness', 'train'] };
 let tmode = 'verb'; try { tmode = localStorage.getItem('book-toc2') || 'verb'; } catch (e) { } if (!MODES[tmode]) tmode = 'verb';
 // ---------- 쪽 나누기 ----------
 const UNAME = Object.fromEntries(D.units.map((u, i) => [u.m, [`단원 ${i + 1} · ${u.verb}`, u.name, u.sec]]));

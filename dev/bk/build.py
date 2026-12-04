@@ -2,7 +2,7 @@ import json, os
 from PIL import Image
 B='/home/user/squat-coach/dev/bk/'; O='/home/user/squat-coach/textbook/'
 d=json.load(open(B+'data.json'))
-VERB={'squat':'앉기','lunge':'한 발 딛기','hinge':'숙이기','pushup':'밀기','pull':'당기기','plank':'버티기','throw':'던지기','cardio':'오래 뛰기'}
+VERB={'squat':'앉기','lunge':'한 발 딛기','hinge':'숙이기','pushup':'밀기','pull':'당기기','plank':'버티기','throw':'던지기','cardio':'오래 뛰기','stretch':'늘이기'}
 img={}
 for f in sorted(os.listdir(B+'shots')):
     k=f[:-4]; im=Image.open(B+'shots/'+f).convert('RGB'); w,h=im.size
