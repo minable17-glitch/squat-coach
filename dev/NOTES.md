@@ -5,7 +5,7 @@
 - `dev/app.html` : 앱 껍데기(탭 + 시작 화면) → `textbook/index.html`
 - `dev/bk/` : 책 화면. `build.py`(tpl.html + style.css + data.json + shots) → `textbook/book_demo.html`
 - 빌드 스크립트 안의 경로(OUT, three 위치 등)는 작업 환경에 맞게 고쳐 써야 함
-- 바꿀 때마다 `textbook/sw.js`의 캐시 번호 올리기 (지금 v52)
+- 바꿀 때마다 `textbook/sw.js`의 캐시 번호 올리기 (지금 v53)
 
 - `dev/train.html` : 훈련장 원본. 고친 뒤 `build_paper.py` 끝부분과 같은 방식으로 `textbook/train.html`을 만듦 (BOOK 주소를 hybrid.html로 바꾸고 HEAD·SW를 붙임)
 
@@ -93,3 +93,8 @@
 - 목록: MOVE_ORDER, NAV, 차례, MV, VERB, MVO, PART_N(유연), CH, UNITN('9 · 늘이기'), EXMAP.유연, LAB_VERBS, STEPS stretch:*
 - 책: stretch 단원 spread·clusters, pull·cardio 단원 scenes 다시 뽑음, tpl PART 유연성
 - `sw.js` 캐시 v52
+
+## 2026-12-04 모든 동작에 일상·스포츠 예시 한 줄씩
+- `moves3d.html` 의 `LIFE['단원:장면'] = [일상, 스포츠]` (92개). 바른 자세(잘못된 자세가 아닐 때) 설명 카드의 `#vlife` 에 "이 동작은 이런 곳에서 써요" 상자로 나옴. `window.__X.LIFE` 로 내보냄
+- 책: `data.json` 의 `life`(scratchpad lifedump.js 로 채움) → tpl `lifeHtml()` 이 응용·원리 큰 카드(xcard)와 작은 카드(xsmall)에 붙임. 펼침쪽 기본 동작은 이미 "활동 2 일상과 스포츠에서 찾아보기"가 있어 따로 넣지 않음
+- `sw.js` 캐시 v53

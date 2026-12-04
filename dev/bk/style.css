@@ -209,3 +209,5 @@ p { word-break: keep-all } mark { background: var(--lime); color: inherit; paddi
 .xv2 p { font-size: .82em; line-height: 1.45; word-break: keep-all } .xv2 p i { font-style: normal; font-weight: 700; color: #fff; background: var(--navy); border-radius: .3em; padding: 0 .35em; margin-right: .2em; font-size: .9em }
 .xv2.p p i { background: #5b3cc4 } .xv2.d p i { background: #2f7a47 } .xv2.s p i { background: #c2410c }
 @media (orientation: portrait) { .xvg, .xmg { grid-template-columns: 1fr 1fr } }
+
+.xl { font-size: .8em; line-height: 1.45; display: grid; gap: .15em; margin-top: .35em; word-break: keep-all } .xl b { color: #fff; border-radius: .3em; padding: 0 .35em; margin-right: .35em; font-size: .9em } .xl b.d { background: #2f7a47 } .xl b.s { background: #c2410c } .xl.sm { font-size: .74em; margin-top: .1em }

@@ -91,6 +91,7 @@ aside{display:grid;gap:12px;min-width:0}
 .why{margin-top:8px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--warn) 12%,transparent);font-size:14px}
 .checks{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px}
 .checks li{display:flex;gap:8px}
+.vlife{margin-top:12px;display:grid;gap:6px;font-size:14px;line-height:1.5;border:1.5px solid color-mix(in srgb,#d9480f 30%,transparent);border-radius:12px;padding:10px 12px}.vlife p{margin:0;display:flex;gap:8px;align-items:baseline}.vlife .lh{font-weight:700;font-size:.92em;color:var(--muted,#5b666d)}.vlife b{flex:none;font-size:.85em;padding:1px 8px;border-radius:999px;color:#fff}.vlife b.d{background:#2f8a4e}.vlife b.s{background:#d9480f}.pb .vlife{font-size:17.5px}
 .checks li::before{content:"✓";color:var(--ok);font-weight:700}
 .checks.fix li::before{content:"→";color:var(--ghost)}
 .mlist{display:grid;gap:2px;margin-top:8px}
@@ -1494,6 +1495,7 @@ body.v2 #sbV{flex-direction:row!important;flex-wrap:wrap;gap:6px!important}
         <ol class="steps" id="vsteps" hidden></ol>
         <div class="why" id="vwhy" hidden></div>
         <ul class="checks" id="vchecks"></ul>
+        <div class="vlife" id="vlife" hidden></div>
         <a class="yt" id="vyt" hidden target="_blank" rel="noopener"></a>
       </section>
       <section class="card bodycard" id="bodyCard" hidden><h3>이 근육을 많이 쓰는 운동</h3><h2 id="bmName"></h2><div class="bmlist" id="bmList"></div></section>
@@ -4252,6 +4254,101 @@ STEPS['stretch:base'] = [[0, '다리 펴고 앉기', '다리를 쭉 펴고 앉�
 STEPS['stretch:quad'] = [[0, '한 발로 서기', '벽이나 친구 어깨를 짚고 한 발로 곧게 서요.'], [.4, '발목 잡기', '반대쪽 발을 뒤로 들어 같은 쪽 손으로 발목을 잡아요.'], [.7, '무릎 모으기', '두 무릎을 나란히 모으고 배에 힘을 줘요.'], [1, '골반 앞으로', '엉덩이를 조이며 골반을 살짝 앞으로 밀고 15~30초 버텨요.']];
 STEPS['stretch:calf'] = [[0, '벽 짚기', '벽 앞에 서서 두 손을 어깨 높이로 벽에 대요.'], [.35, '한 발 뒤로', '한 발을 뒤로 길게 빼고 두 발끝은 벽을 보게 해요.'], [.7, '뒤꿈치 누르기', '뒷무릎을 펴고 뒤꿈치를 바닥에 꾹 눌러요.'], [1, '몸 기울이기', '몸을 벽 쪽으로 천천히 기울여 종아리가 당기면 멈춰요.']];
 STEPS['stretch:legswing'] = [[0, '한 발로 서기', '벽을 옆에 두고 한 손으로 짚고 곧게 서요.'], [.25, '작게 흔들기', '반대 다리를 시계추처럼 앞뒤로 작게 흔들어요.'], [.5, '점점 크게', '몸이 풀리는 만큼 조금씩 크게 흔들어요.'], [.75, '상체는 그대로', '다리가 올라가도 상체는 곧게 세워요. 좌우 10번씩.']];
+// ---------- 동작마다 일상·스포츠 예시 한 줄씩 ----------
+const LIFE = {
+  'squat:base': ['의자에 앉았다 일어나기, 바닥의 물건 줍기', '농구 수비 자세, 배구 리시브 준비 자세'],
+  'squat:chair': ['교실 의자, 버스 좌석에서 일어서기', '축구 경기 중 앉아 쉬다가 바로 일어나 뛰기'],
+  'squat:deep': ['신발 끈 묶기, 바닥 청소하기', '야구 포수가 공을 기다리는 자세'],
+  'squat:goblet': ['물이 든 큰 물통을 안고 앉았다 일어나기', '역도 선수가 바른 앉는 자세를 익히는 연습'],
+  'squat:wide': ['바닥의 넓은 상자를 두 손으로 들어 올리기', '스모 선수의 낮은 기본자세, 핸드볼 골키퍼 자세'],
+  'squat:jump': ['계단 두 칸 뛰어오르기, 웅덩이 뛰어넘기', '농구 리바운드, 배구 블로킹 점프와 착지'],
+  'squat:wall': ['버스를 기다리며 벽에 기대 버티기', '스키 선수가 낮은 자세로 오래 버티는 연습'],
+  'squat:defense': ['좁은 길에서 옆으로 비켜서기', '농구 수비에서 공격수를 따라 옆으로 움직이기'],
+  'squat:receive': ['떨어지는 물건을 낮은 자세로 받기', '배구에서 낮게 오는 서브 받기'],
+  'squat:catcher': ['쪼그려 앉아 화단 풀 뽑기', '야구 포수가 투수의 공을 받기'],
+  'squat:thruster': ['바닥의 짐을 들어 선반 위로 올리기', '농구 슛처럼 앉았다 일어나며 위로 밀기'],
+  'squat:wallball': ['앉았다 일어나며 친구에게 공 던져 주기', '농구 슛, 배구 토스처럼 다리 힘으로 공 올리기'],
+  'squat:boxjump': ['높은 턱이나 돌계단 뛰어오르기', '농구·배구의 높이 뛰기, 육상 허들'],
+  'squat:calf': ['높은 선반의 물건을 발끝으로 서서 꺼내기', '달리기 출발, 농구 점프에서 바닥 박차기'],
+  'lunge:base': ['떨어진 물건을 한 발 내딛어 줍기', '테니스·배드민턴에서 공 쪽으로 크게 내딛기'],
+  'lunge:stairs': ['학교 계단, 지하철 계단 오르기', '등산, 계단 달리기 훈련'],
+  'lunge:kneel': ['한쪽 무릎 꿇고 동생 눈높이 맞추기', '야구 수비에서 무릎 꿇고 땅볼 막기'],
+  'lunge:reverse': ['뒷걸음질로 물러서기', '축구 수비가 뒤로 물러서며 자세 잡기'],
+  'lunge:side': ['좁은 책상 사이로 옆으로 비켜 가기', '농구·핸드볼 수비, 테니스 옆으로 뻗기'],
+  'lunge:bulgarian': ['한 발을 의자에 올리고 신발 끈 묶기', '단거리 선수의 한 다리 힘 기르기'],
+  'lunge:badminton': ['멀리 굴러간 공을 한 발 뻗어 잡기', '배드민턴 네트 앞 셔틀콕 받기'],
+  'lunge:fencing': ['문 닫히기 전에 한 발 뻗어 잡기', '펜싱 찌르기, 검도 머리치기'],
+  'lunge:getup': ['바닥에 누웠다가 일어나기', '레슬링·유도에서 넘어진 뒤 빠르게 일어서기'],
+  'hinge:base': ['세면대 앞에서 허리 숙여 세수하기', '골프 어드레스, 야구 내야수 준비 자세'],
+  'hinge:swing': ['바닥의 무거운 가방을 엉덩이 힘으로 들기', '배구 스파이크 전 팔 흔들기, 멀리뛰기 도약'],
+  'pushup:base': ['바닥에 엎드렸다가 손으로 밀고 일어나기', '레슬링에서 엎드린 자세로 버티고 밀기'],
+  'pushup:door': ['무거운 현관문, 방화문 밀어 열기', '럭비·미식축구 스크럼 밀기'],
+  'pushup:fall': ['미끄러질 때 손 짚고 넘어지기', '유도 낙법, 축구 골키퍼 다이빙 뒤 짚기'],
+  'pushup:wallpu': ['벽을 짚고 서서 종아리 늘이기', '수영 턴에서 벽 밀기'],
+  'pushup:kneepu': ['무릎 꿇고 바닥 닦다가 손으로 밀며 일어나기', '체조 기초 훈련의 팔 힘 기르기'],
+  'pushup:diamond': ['책상을 짚고 몸을 밀어 일어나기', '농구 체스트 패스 끝에 팔 펴기'],
+  'pushup:clap': ['넘어지려다 손으로 바닥을 빠르게 밀어내기', '복싱 펀치, 농구 빠른 패스의 순간 힘'],
+  'pushup:chestpass': ['친구에게 무거운 짐 건네주기', '농구 체스트 패스, 핸드볼 짧은 패스'],
+  'pushup:rugby': ['멈춘 수레·자동차를 함께 밀기', '럭비 태클, 유도 상대 밀어내기'],
+  'pushup:toss': ['선반 위로 가벼운 물건 밀어 올리기', '배구 토스, 농구 슛 끝의 손목'],
+  'pushup:burpee': ['바닥에 엎드렸다가 빠르게 일어나기', '럭비·레슬링에서 넘어졌다가 바로 일어나기'],
+  'pushup:incline': ['책상에 손을 짚고 몸을 밀어 일어나기', '체조·수영 선수의 기초 팔 힘 연습'],
+  'pushup:pike': ['머리 위 선반에 짐 밀어 올리기', '체조 물구나무서기, 농구 슛 동작'],
+  'pushup:press': ['기내 선반, 높은 책장에 가방 올리기', '역도 저크, 배구 블로킹에서 팔 뻗기'],
+  'pushup:shelf': ['교실 사물함 위에 상자 올리기', '농구 리바운드 뒤 공을 위로 뻗어 지키기'],
+  'pull:base': ['바닥의 가방을 한 손으로 끌어 올리기', '조정 노 젓기, 클라이밍에서 몸 끌어당기기'],
+  'pull:curl': ['장바구니를 팔꿈치 굽혀 들기', '팔씨름, 레슬링에서 상대 팔 당기기'],
+  'pull:erg': ['무거운 서랍을 다리와 몸으로 당겨 열기', '조정·카누 선수의 훈련'],
+  'pull:boat': ['보트 놀이에서 노 젓기', '조정, 카누, 카약 경기'],
+  'pull:a_stance': ['사진 찍을 때 흔들리지 않게 옆으로 서기', '양궁·사격의 흔들리지 않는 서기'],
+  'pull:a_draw': ['무거운 서랍을 등 힘으로 끝까지 당기기', '양궁 활 당기기, 조정 노 끝까지 당기기'],
+  'pull:a_anchor': ['카메라를 얼굴에 붙이고 숨 멈추기', '양궁 앵커, 사격에서 총을 볼에 대기'],
+  'pull:a_release': ['줄을 잡은 손을 부드럽게 놓기', '양궁 릴리스, 다트 던지기의 손 놓기'],
+  'pull:a_aim': ['멀리 있는 쓰레기통에 휴지 던지며 겨누기', '양궁·사격·다트의 조준'],
+  'pull:door': ['무거운 현관문, 냉장고 문 당겨 열기', '줄다리기, 유도에서 상대 끌어당기기'],
+  'pull:crate': ['교실 책상이나 무거운 상자 끌어오기', '줄다리기, 썰매 끌기 훈련'],
+  'pull:grip': ['병뚜껑 따기, 무거운 장바구니 들기', '클라이밍, 유도 잡기, 야구 배트 쥐기'],
+  'pull:hang': ['놀이터 구름사다리 건너기', '클라이밍, 체조 철봉, 턱걸이'],
+  'pull:flexhang': ['높은 담을 잡고 몸을 끌어올려 넘어가기', '클라이밍, 체조 철봉, 장애물 경주'],
+  'pull:towel': ['밧줄이나 옷을 잡고 매달리기', '유도 도복 잡기, 밧줄 오르기'],
+  'pull:carry': ['장바구니, 물통 양손에 들고 걷기', '스트롱맨 경기, 씨름 선수의 들고 버티기 훈련'],
+  'pull:ball': ['쉬는 시간 손 풀기, 병뚜껑 따기', '테니스 라켓, 야구 배트를 꽉 쥐는 힘'],
+  'pull:tug': ['줄을 당겨 짐이나 커튼 끌어오기', '운동회 줄다리기, 요트 돛 줄 당기기'],
+  'plank:base': ['배에 힘을 주고 바르게 서기·앉기', '축구·농구 몸싸움에서 버티기, 수영 몸 뜨기'],
+  'plank:sit': ['수업 시간 바르게 앉기', '사격·양궁처럼 앉아서 오래 버티는 경기'],
+  'plank:pack': ['무거운 책가방 메고 등교하기', '등산, 행군처럼 짐 지고 오래 걷기'],
+  'plank:kneeplank': ['엎드려 책 읽을 때 배에 힘 주기', '체조·요가의 기초 몸통 힘 기르기'],
+  'plank:legraise': ['한 발로 서서 양말 신기', '축구 킥 순간 한 발로 버티기'],
+  'plank:birddog': ['네 발로 기어 침대 밑 물건 꺼내기', '럭비·레슬링에서 엎드려 균형 잡기'],
+  'plank:swim': ['높은 선반 물건 꺼낼 때 몸 곧게 펴기', '수영 스트림라인, 다이빙 입수'],
+  'plank:carry': ['장바구니, 물통 들고 곧게 걷기', '스트롱맨 경기, 럭비 공 들고 버티며 달리기'],
+  'plank:climber': ['엎드린 자세로 빠르게 무릎 당기며 놀기', '축구·농구 선수의 순발력·체력 훈련'],
+  'plank:crunch': ['누웠다가 윗몸 일으켜 일어나기', '레슬링·유도에서 누운 채 버티기, 축구 오버헤드킥'],
+  'plank:tap': ['한 손으로 바닥 짚고 다른 손으로 물건 줍기', '레슬링·럭비에서 한 손으로 버티기'],
+  'plank:bear': ['아기처럼 네 발로 기어가기, 동생과 놀기', '레슬링 자세 잡기, 장애물 아래로 기어가기'],
+  'throw:base': ['종이 뭉치를 쓰레기통에 던지기', '야구 송구, 핸드볼 슛, 피구'],
+  'throw:x1': ['휴지를 쓰레기통으로 휙 던지기', '농구 슛, 축구 롱패스가 그리는 포물선'],
+  'throw:x2': ['물수제비 뜰 때 각도 맞추기', '투포환, 창던지기, 농구 슛의 발사각'],
+  'throw:x3': ['친구에게 공을 너무 높거나 낮지 않게 던지기', '야구 투수의 공 놓는 지점, 다트 던지기'],
+  'throw:x4': ['줄넘기 끝이 손보다 빨리 도는 것', '해머던지기, 골프 스윙, 테니스 서브'],
+  'throw:x5': ['수건을 채찍처럼 휘둘러 털기', '야구 투구, 배구 스파이크, 테니스 서브'],
+  'throw:x6': ['빠르게 던진 공이 덜 떨어지는 것 보기', '야구 빠른 공, 축구 강한 슛'],
+  'throw:chain': ['멀리 있는 친구에게 공 던져 주기', '야구 투수, 핸드볼 슛, 창던지기'],
+  'cardio:base': ['버스 놓치지 않게 정류장까지 달리기', '축구·농구처럼 계속 뛰는 경기, 오래달리기'],
+  'cardio:walk': ['등굣길 빠르게 걷기, 강아지 산책', '경보, 등산'],
+  'cardio:rope': ['쉬는 시간·집 앞에서 줄넘기', '복싱 선수의 발놀림 훈련, 줄넘기 대회'],
+  'cardio:jack': ['아침에 일어나 몸 깨우기', '체육 시간·경기 전 준비 운동'],
+  'cardio:highknee': ['계단을 빠르게 뛰어오르기', '육상 단거리 훈련, 축구 순발력 훈련'],
+  'cardio:burpee': ['넘어졌다가 빠르게 일어나기', '레슬링·럭비 체력 훈련, 크로스핏'],
+  'stretch:base': ['허리 숙여 바닥의 물건 줍기, 발톱 깎기', '체조, 태권도 발차기, 허들'],
+  'stretch:quad': ['오래 앉아 있다가 일어나 다리 풀기', '달리기·축구 끝난 뒤 정리 운동'],
+  'stretch:calf': ['오래 걸은 날 종아리 풀기', '달리기·농구 끝난 뒤 종아리 정리 운동'],
+  'stretch:hipflex': ['오래 앉아 굳은 엉덩이 앞쪽 풀기', '달리기 보폭 늘리기, 태권도 앞차기'],
+  'stretch:butterfly': ['양반다리로 바닥에 편하게 앉기', '태권도 옆차기, 체조 다리 벌리기'],
+  'stretch:tri': ['등 뒤로 손 뻗어 가방 지퍼 닫기', '배구 스파이크, 수영 자유형 전 어깨 풀기'],
+  'stretch:shoulder': ['쉬는 시간 굳은 어깨 풀기', '배드민턴·테니스·야구 전 어깨 준비 운동'],
+  'stretch:legswing': ['아침에 일어나 다리 가볍게 풀기', '축구·육상 경기 전 동적 스트레칭'],
+};
 function renderSteps(vk) { const M = state.def, ol = $('vsteps'), st = (vk === 'good' && STEPS[state.m + ':' + state.sc]) || null; ol.hidden = !st;
   ol.innerHTML = !st ? '' : '<li class="sh">따라 해 보기 · 누르면 3D가 그 단계에서 멈춰요</li>' + st.map(([t, ti, tx], i) => `<li><button type="button" data-t="${t}"><span class="sn">${i + 1}</span><span><b>${ti}</b>${tx}</span></button></li>`).join('');
   ol.querySelectorAll('button').forEach(b => b.onclick = () => { state.playing = false; state.t = +b.dataset.t; syncPlay(); slider.value = Math.round(state.t * 1000); ol.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
@@ -4308,6 +4405,7 @@ function setVariant(vk, fromMove) {
   const why = $('vwhy'); why.hidden = !v.why; why.textContent = v.why ? '왜 문제일까? ' + v.why : '';
   renderSteps(vk);
   const ul = $('vchecks'); ul.className = 'checks' + (bad ? ' fix' : ''); ul.innerHTML = ((bad ? v.fix : v.checks) || v.checks || v.fix || []).map(x => `<li>${x}</li>`).join('');
+  const lf = $('vlife'), LF = !bad && LIFE[state.m + ':' + state.sc]; lf.hidden = !LF; lf.innerHTML = LF ? `<p class="lh">이 동작은 이런 곳에서 써요</p><p><b class="d">🏠 일상</b><span>${LF[0]}</span></p><p><b class="s">⚽ 스포츠</b><span>${LF[1]}</span></p>` : '';
   ghostBtn.disabled = !bad || !!M.noGhost; ghostBtn.hidden = ghostBtn.disabled; state.ghost = bad && !M.noGhost; syncGhost();
   setView(v.view || M.defaultView || 'diag');
   select(state.sel);
@@ -4481,7 +4579,7 @@ function book3dGo(i, dir, go) { if (FL) return; const cur = state.book; i = clam
   FL = { dir, to: i, p: 0, swapped: false, go }; }
 setMove('squat'); { const g = camFor('diag'); camera.position.copy(g[0]); controls.target.copy(g[1]); camGoal = null; }
 syncPlay(); slider.value = Math.round(state.t * 1000);
-$("load").remove(); window.__state = state; window.__MOVES = MOVES; window.__X = { STEPS, EXMAP, MUSCLES }; window.__build = build; window.__setMove = setMove; window.__setScene = setScene; window.__setVariant = setVariant; window.__ready = true;
+$("load").remove(); window.__state = state; window.__MOVES = MOVES; window.__X = { STEPS, EXMAP, MUSCLES, LIFE }; window.__build = build; window.__setMove = setMove; window.__setScene = setScene; window.__setVariant = setVariant; window.__ready = true;
 // ---------- 책 모드 ----------
 const BOOK = [
   { t: '기본 움직임', d: '움직임마다 기본 · 응용 · 일상에서 · 스포츠에서', ch: ['squat', 'lunge', 'pushup', 'pull', 'throw', 'hinge', 'plank', 'cardio', 'stretch'] },
