@@ -211,3 +211,10 @@ p { word-break: keep-all } mark { background: var(--lime); color: inherit; paddi
 @media (orientation: portrait) { .xvg, .xmg { grid-template-columns: 1fr 1fr } }
 
 .xl { font-size: .8em; line-height: 1.45; display: grid; gap: .15em; margin-top: .35em; word-break: keep-all } .xl b { color: #fff; border-radius: .3em; padding: 0 .35em; margin-right: .35em; font-size: .9em } .xl b.d { background: #2f7a47 } .xl b.s { background: #c2410c } .xl.sm { font-size: .74em; margin-top: .1em }
+.xs { border: 1.5px solid #cfe0f5; background: #f2f7fd; border-radius: .7em; font-size: .86em; line-height: 1.45 }
+.xs summary { cursor: pointer; font-weight: 800; color: var(--navy); padding: .35em .7em; list-style: none; min-height: 2.2em; display: flex; align-items: center; gap: .4em }
+.xs summary::-webkit-details-marker { display: none }
+.xs summary::after { content: "▾"; margin-left: auto; transition: transform .2s } .xs[open] summary::after { transform: rotate(180deg) }
+.xs summary small { font-weight: 700; color: #5b6b85 }
+.xs ol { margin: 0; padding: .1em .8em .6em 2.1em; display: grid; gap: .3em } .xs li { word-break: keep-all } .xs li b { color: var(--navy) }
+.xs.sm { margin-top: .3em }

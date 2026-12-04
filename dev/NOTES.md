@@ -5,7 +5,7 @@
 - `dev/app.html` : 앱 껍데기(탭 + 시작 화면) → `textbook/index.html`
 - `dev/bk/` : 책 화면. `build.py`(tpl.html + style.css + data.json + shots) → `textbook/book_demo.html`
 - 빌드 스크립트 안의 경로(OUT, three 위치 등)는 작업 환경에 맞게 고쳐 써야 함
-- 바꿀 때마다 `textbook/sw.js`의 캐시 번호 올리기 (지금 v53)
+- 바꿀 때마다 `textbook/sw.js`의 캐시 번호 올리기 (지금 v54)
 
 - `dev/train.html` : 훈련장 원본. 고친 뒤 `build_paper.py` 끝부분과 같은 방식으로 `textbook/train.html`을 만듦 (BOOK 주소를 hybrid.html로 바꾸고 HEAD·SW를 붙임)
 
@@ -98,3 +98,5 @@
 - `moves3d.html` 의 `LIFE['단원:장면'] = [일상, 스포츠]` (92개). 바른 자세(잘못된 자세가 아닐 때) 설명 카드의 `#vlife` 에 "이 동작은 이런 곳에서 써요" 상자로 나옴. `window.__X.LIFE` 로 내보냄
 - 책: `data.json` 의 `life`(scratchpad lifedump.js 로 채움) → tpl `lifeHtml()` 이 응용·원리 큰 카드(xcard)와 작은 카드(xsmall)에 붙임. 펼침쪽 기본 동작은 이미 "활동 2 일상과 스포츠에서 찾아보기"가 있어 따로 넣지 않음
 - `sw.js` 캐시 v53
+
+- v54: 모든 동작(87개)에 "따라 해 보기" 단계 — 앱은 단계를 누르면 3D가 그 자세에서 멈춤, 책 응용·일상·스포츠 카드는 접었다 펴는 단계 목록. 공 던지기 원리 실험 5개(포물선·발사각·회전·운동 사슬·빠른 공)는 따라 하는 동작이 아니라 제외.

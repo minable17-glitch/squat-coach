@@ -108,9 +108,10 @@ function thR(U) { const P = U.spread, uid = U.m;
   ${spQuiz(P)}
 </div>`; }
 const XQ = { 응용: '기본 동작과 무엇이 달라졌나요? 어디가 더 힘들까요?', 원리: '3D로 돌려 보며 공이 어디로 갈지 먼저 예상해 봐요.', 일상: '오늘 하루 이 동작을 몇 번 했는지 떠올려 봐요.', 스포츠: '좋아하는 경기에서 이 동작이 나오는 순간을 찾아봐요.' };
+const stepsHtml = (s, cls = '') => s.steps && s.steps.length ? `<details class="xs${cls}"><summary>👣 따라 해 보기 <small>${s.steps.length}단계</small></summary><ol>${s.steps.map(([ti, tx]) => `<li><b>${esc(ti)}</b> ${esc(tx)}</li>`).join('')}</ol></details>` : '';
 const stars = lv => lv && lv[1] ? `<span class="lv" aria-label="난이도 ${lv[1]}">${'★'.repeat(lv[1])}<i>${'★'.repeat(Math.max(0, 3 - lv[1]))}</i></span>` : '';
 const xsmall = (U, s, cls, label, text) => { const k = `s-${U.m}-${s.sc}`, v = s.vars[0], src = img(U.m, s.sc, v.k);
-  return `<div class="xv2${cls}">${src ? spFig(src, s.name, k, v.k) : `<button type="button" class="sp-3d" data-scene="${k}" data-v="${v.k}" data-cap="${esc(s.name)}">▶ 3D로 보기</button>`}<h4>${esc(s.name)}${stars(D.lv[`${U.m}:${s.sc}`])}</h4><p><i>${esc(label)}</i> ${esc(text)}</p>${lifeHtml(U.m, s.sc, ' sm')}</div>`; };
+  return `<div class="xv2${cls}">${src ? spFig(src, s.name, k, v.k) : `<button type="button" class="sp-3d" data-scene="${k}" data-v="${v.k}" data-cap="${esc(s.name)}">▶ 3D로 보기</button>`}<h4>${esc(s.name)}${stars(D.lv[`${U.m}:${s.sc}`])}</h4><p><i>${esc(label)}</i> ${esc(text)}</p>${stepsHtml(s, ' sm')}${lifeHtml(U.m, s.sc, ' sm')}</div>`; };
 function xcard(U, s, g, tag) { const uid = U.m, k = `s-${uid}-${s.sc}`, v = s.vars[0], lv = D.lv[`${uid}:${s.sc}`], bad = g === '원리' ? null : s.vars.find(x => !x.ok), cmp = !bad && s.vars.length > 1;
   const desc = v.desc.replace(/🧩\s*/, ''), src = img(uid, s.sc, v.k);
   return `<div class="xc${g === '스포츠' ? ' s' : g === '일상' ? ' d' : g === '원리' ? ' p' : ''}">
@@ -118,6 +119,7 @@ function xcard(U, s, g, tag) { const uid = U.m, k = `s-${uid}-${s.sc}`, v = s.va
   <div class="xb${src ? '' : ' nf'}">${src ? spFig(src, s.name, k, v.k, 'xf') : ''}<div class="xt">
     ${v.name && v.name !== s.name ? `<p class="xn">${esc(v.name)}</p>` : ''}<p class="xd">${esc(desc)}</p>
     ${v.checks.length ? `<ul class="xk">${v.checks.slice(0, 4).map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
+    ${stepsHtml(s)}
     ${bad ? `<p class="xw"><b>⚠ ${esc(bad.name)}</b> ${esc(first(bad.why || bad.desc))}${bad.fix.length ? ` <span>→ ${esc(bad.fix[0])}</span>` : ''}</p>` : ''}
     ${cmp ? `<p class="xv"><b>비교해 보기</b>${s.vars.map(x => `<button type="button" data-scene="${k}" data-v="${x.k}" data-cap="${esc(x.name)}">▶ ${esc(x.name)}</button>`).join('')}</p>` : ''}
     ${s.muscles.length ? `<p class="xm">💪 ${s.muscles.slice(0, 4).map(m => `<em>${esc(m)}</em>`).join('')}</p>` : ''}${lifeHtml(uid, s.sc)}
